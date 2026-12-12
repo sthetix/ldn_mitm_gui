@@ -558,6 +558,99 @@ namespace {
         }
     };
 
+    void ConsoleWaitExit(const char *reason) {
+        std::printf("\n%s\n\nPress + to exit.\n", reason);
+        PadState pad;
+        padConfigureInput(8, HidNpadStyleSet_NpadStandard);
+        padInitializeAny(&pad);
+        while (appletMainLoop()) {
+            padUpdate(&pad);
+            if (padGetButtonsDown(&pad) & HidNpadButton_Plus) {
+                break;
+            }
+            consoleUpdate(NULL);
+        }
+    }
+
+    void ConsolePrintStatus() {
+        u32 enabled = 0;
+        u32 logging = 0;
+        char version[32] = "unknown";
+        ldnMitmGetVersion(&g_ldnConfig, version);
+        ldnMitmGetLogging(&g_ldnConfig, &logging);
+        ldnMitmGetEnabled(&g_ldnConfig, &enabled);
+
+        consoleClear();
+        std::printf("\x1b[1;37mldn_mitm config %s\x1b[0m\n", VERSION_STRING);
+        std::printf("sysmodule: %s\n\n", version);
+        std::printf("ldn_mitm  (Y): %s\n", enabled ? "\x1b[32mON\x1b[0m" : "\x1b[31mOFF\x1b[0m");
+        std::printf("Logging   (X): %s\n\n", logging ? "\x1b[32mON\x1b[0m" : "\x1b[31mOFF\x1b[0m");
+        std::printf("X toggle logging, Y toggle ldn_mitm\n");
+        std::printf("Stick click export log, + exit\n\n");
+        std::printf("Text mode: launch this app in title override\n");
+        std::printf("(hold R while opening a game) for the full GUI.\n");
+    }
+
+    int RunConsole() {
+        consoleInit(NULL);
+        consoleClear();
+
+        const Result rc = OpenConfig();
+        if (R_FAILED(rc)) {
+            char text[96];
+            std::snprintf(text, sizeof(text), "ldn_mitm is not loaded (0x%08x).\nInstall the sysmodule and reboot.", rc);
+            ConsoleWaitExit(text);
+            consoleExit(NULL);
+            CloseConfig();
+            return 1;
+        }
+
+        padConfigureInput(8, HidNpadStyleSet_NpadStandard);
+        PadState pad;
+        padInitializeAny(&pad);
+        ConsolePrintStatus();
+
+        while (appletMainLoop()) {
+            padUpdate(&pad);
+            const u64 down = padGetButtonsDown(&pad);
+
+            if (down & HidNpadButton_Plus) {
+                break;
+            }
+            if (down & HidNpadButton_X) {
+                u32 enabled = 0;
+                if (R_SUCCEEDED(ldnMitmGetLogging(&g_ldnConfig, &enabled))) {
+                    ldnMitmSetLogging(&g_ldnConfig, enabled ? 0 : 1);
+                }
+                ConsolePrintStatus();
+            }
+            if (down & HidNpadButton_Y) {
+                u32 enabled = 0;
+                if (R_SUCCEEDED(ldnMitmGetEnabled(&g_ldnConfig, &enabled))) {
+                    ldnMitmSetEnabled(&g_ldnConfig, enabled ? 0 : 1);
+                }
+                ConsolePrintStatus();
+            }
+            if (down & HidNpadButton_StickL) {
+                u64 size = 0;
+                const Result exportRc = ldnMitmSaveLogToFile(&g_ldnConfig, &size);
+                ConsolePrintStatus();
+                if (R_SUCCEEDED(exportRc)) {
+                    std::printf("\nExported to sdmc:/ldn_mitm_export.log (%llu B)\n", static_cast<unsigned long long>(size));
+                } else {
+                    std::printf("\nExport failed: 0x%08x\n", exportRc);
+                }
+            }
+
+            consoleUpdate(NULL);
+        }
+
+        serviceClose(&g_ldnConfig.s);
+        CloseConfig();
+        consoleExit(NULL);
+        return 0;
+    }
+
     void HandleTouch(AppState &state, float x, float y) {
         if (state.about) {
             if (AboutClose.Contains(x, y)) {
@@ -601,10 +694,7 @@ namespace {
 
 }
 
-int main(int argc, char **argv) {
-    (void)argc;
-    (void)argv;
-
+int RunGui() {
     AppState state;
 
     Result rc = romfsInit();
@@ -712,4 +802,15 @@ int main(int argc, char **argv) {
     plExit();
     romfsExit();
     return 0;
+}
+
+int main(int argc, char **argv) {
+    (void)argc;
+    (void)argv;
+
+    if (appletGetAppletType() == AppletType_Application) {
+        return RunGui();
+    }
+
+    return RunConsole();
 }
