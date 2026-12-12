@@ -42,6 +42,6 @@ Result ldnMitmGetVersion(LdnMitmConfigService *s, char *version) {
     return rc;
 }
 
-Result ldnMitmSaveLogToFile(LdnMitmConfigService *s) {
-    return serviceDispatch(&s->s, 65000);
+Result ldnMitmSaveLogToFile(LdnMitmConfigService *s, u64 *size) {
+    return serviceDispatchOut(&s->s, 65006, *size);
 }

@@ -20,6 +20,7 @@ namespace ams::mitm::ldn {
             Result SetLogging(u32 enabled);
             Result GetEnabled(sf::Out<u32> enabled);
             Result SetEnabled(u32 enabled);
+            Result SaveLogToFile(sf::Out<u64> size);
     };
     static_assert(ams::mitm::ldn::IsILdnConfig<LdnConfig>);
 

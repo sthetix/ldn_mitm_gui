@@ -1,4 +1,12 @@
-# ldn_mitm
+# ldn_mitm_gui
+
+Standalone GUI edition of ldn_mitm. The sysmodule is the original work of
+[DefenderOfHyrule](https://github.com/DefenderOfHyrule/ldn_mitm); this repository
+adds a redesigned configuration applet and overlay.
+
+The configuration applet now uses deko3d and NanoVG with touch support, system
+information, and a working log export. The Tesla overlay shows the same status
+and system details.
 
 A mitm kip modified from fs_mitm.
 
@@ -9,9 +17,10 @@ The original ldn service is only responsible for calling the WiFi service to sca
 
 ## Version table
 
-Please try the [GHA nightlies](https://github.com/spacemeowx2/ldn_mitm/actions) if you have updated beyond the supported AMS versions.
+Please try the [GHA nightlies](https://github.com/sthetix/ldn_mitm_gui/actions) if you have updated beyond the supported AMS versions.
 | ldn_mitm version | Atmosphère version |
 | :--------------: | :----------------: |
+| [1.22.3](https://github.com/sthetix/ldn_mitm_gui/releases/tag/v1.22.3)   | [1.12.3](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.12.3)    |
 | [1.22.2](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.22.2)   | [1.12.2](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.12.2)    |
 | [1.22.0](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.22.0)   | [1.12.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.12.0)    |
 | [1.21.2](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.21.2)   | [1.11.2](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.11.2)    |

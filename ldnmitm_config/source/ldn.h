@@ -9,7 +9,7 @@ typedef struct {
     Service s;
 } LdnMitmConfigService;
 
-Result ldnMitmSaveLogToFile(LdnMitmConfigService *s);
+Result ldnMitmSaveLogToFile(LdnMitmConfigService *s, u64 *size);
 Result ldnMitmGetVersion(LdnMitmConfigService *s, char *version);
 Result ldnMitmGetLogging(LdnMitmConfigService *s, u32 *enabled);
 Result ldnMitmSetLogging(LdnMitmConfigService *s, u32 enabled);

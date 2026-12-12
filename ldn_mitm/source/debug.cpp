@@ -42,6 +42,64 @@ ams::Result GetLogging(u32 *enabled)
     R_SUCCEED();
 }
 
+namespace
+{
+    constexpr const char LogFilePath[] = "sdmc:/ldn_mitm.log";
+    constexpr const char LogExportPath[] = "sdmc:/ldn_mitm_export.log";
+}
+
+ams::Result SaveLogToFile(u64 *out_size)
+{
+    if (out_size != nullptr)
+    {
+        *out_size = 0;
+    }
+
+    bool has_file = false;
+    R_TRY(ams::fs::HasFile(&has_file, LogFilePath));
+    if (!has_file)
+    {
+        R_SUCCEED();
+    }
+
+    ams::fs::FileHandle src;
+    R_TRY(ams::fs::OpenFile(&src, LogFilePath, ams::fs::OpenMode_Read));
+    ON_SCOPE_EXIT { ams::fs::CloseFile(src); };
+
+    s64 src_size = 0;
+    R_TRY(ams::fs::GetFileSize(&src_size, src));
+
+    bool has_export = false;
+    R_TRY(ams::fs::HasFile(&has_export, LogExportPath));
+    if (!has_export)
+    {
+        R_TRY(ams::fs::CreateFile(LogExportPath, 0));
+    }
+
+    ams::fs::FileHandle dst;
+    R_TRY(ams::fs::OpenFile(&dst, LogExportPath, ams::fs::OpenMode_Write | ams::fs::OpenMode_AllowAppend));
+    ON_SCOPE_EXIT { ams::fs::FlushFile(dst); ams::fs::CloseFile(dst); };
+    R_TRY(ams::fs::SetFileSize(dst, 0));
+
+    static u8 buffer[0x4000];
+    s64 offset = 0;
+    while (offset < src_size)
+    {
+        const s64 remaining = src_size - offset;
+        const size_t chunk = (remaining < static_cast<s64>(sizeof(buffer))) ? static_cast<size_t>(remaining) : sizeof(buffer);
+        R_TRY(ams::fs::ReadFile(src, offset, buffer, chunk));
+        R_TRY(ams::fs::WriteFile(dst, offset, buffer, chunk, ams::fs::WriteOption::Flush));
+        offset += chunk;
+    }
+
+    if (out_size != nullptr)
+    {
+        *out_size = static_cast<u64>(src_size);
+    }
+
+    R_SUCCEED();
+}
+
 namespace ams::log
 {
     namespace {

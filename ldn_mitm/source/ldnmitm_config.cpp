@@ -26,4 +26,7 @@ namespace ams::mitm::ldn {
         
         R_SUCCEED();
     }
+    Result LdnConfig::SaveLogToFile(sf::Out<u64> size) {
+        return ::SaveLogToFile(size.GetPointer());
+    }
 }

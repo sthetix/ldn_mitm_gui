@@ -21,6 +21,7 @@
 
 ams::Result SetLogging(u32 enabled);
 ams::Result GetLogging(u32 *enabled);
+ams::Result SaveLogToFile(u64 *out_size);
 
 namespace ams::log
 {

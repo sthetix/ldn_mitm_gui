@@ -7,33 +7,36 @@ endif
 TOPDIR ?= $(CURDIR)
 include $(DEVKITPRO)/libnx/switch_rules
 
+.DEFAULT_GOAL := all
+
 GITREV := $(shell git rev-parse HEAD 2>/dev/null | cut -c1-8)
-VERSION := v2.2.1
+VERSION := v2.2.2
 
 APP_AUTHOR  :=  DefenderOfHyrule
-APP_TITLE   :=  ldnmitm cfg
+APP_TITLE   :=  ldn_mitm config
 APP_VERSION :=  $(VERSION)
 
 TARGET		:=	$(notdir $(CURDIR))
 BUILD		:=	build
-SOURCES		:=	source
+SOURCES		:=	source nanovg/source nanovg/source/framework
 DATA		:=	data
-INCLUDES	:=	include
+INCLUDES	:=	include nanovg/include nanovg/include/nanovg nanovg/include/nanovg/framework
+ROMFS		:=	romfs
 EXEFS_SRC	:=	exefs_src
 
-ARCH	:=	-march=armv8-a -mtune=cortex-a57 -mtp=soft -fPIE
+ARCH	:=	-march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE
 
 CFLAGS	:=	-g -Wall -O2 -ffunction-sections \
 			$(ARCH) $(DEFINES)
 
-CFLAGS	+=	$(INCLUDE) -D__SWITCH__ -DVERSION_STRING="\"${VERSION}\""
+CFLAGS	+=	$(INCLUDE) -D__SWITCH__ -DVERSION_STRING="\"${VERSION}\"" -std=gnu11
 
-CXXFLAGS	:= $(CFLAGS) -fno-rtti -fno-exceptions -std=gnu++11
+CXXFLAGS	:= $(CFLAGS) -fno-rtti -fno-exceptions -std=gnu++17
 
 ASFLAGS	:=	-g $(ARCH)
 LDFLAGS	=	-specs=$(DEVKITPRO)/libnx/switch.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)
 
-LIBS	:= -lnx -lm
+LIBS	:= -ldeko3d -lnx -lm
 LIBDIRS	:= $(PORTLIBS) $(LIBNX)
 
 ifneq ($(BUILD),$(notdir $(CURDIR)))
@@ -101,15 +104,28 @@ endif
 
 .PHONY: $(BUILD) clean all
 
+#---------------------------------------------------------------------------------
+SHADER_DIR := $(CURDIR)/romfs/shaders
+SHADERS := $(SHADER_DIR)/fill_vsh.dksh $(SHADER_DIR)/fill_fsh.dksh $(SHADER_DIR)/fill_aa_fsh.dksh
+
+$(SHADER_DIR):
+	@mkdir -p $@
+
+$(SHADER_DIR)/%_vsh.dksh: nanovg/shaders/%_vsh.glsl | $(SHADER_DIR)
+	@uam -s vert -o $@ $<
+
+$(SHADER_DIR)/%_fsh.dksh: nanovg/shaders/%_fsh.glsl | $(SHADER_DIR)
+	@uam -s frag -o $@ $<
+
 all: $(BUILD)
 
-$(BUILD):
+$(BUILD): $(SHADERS)
 	@[ -d $@ ] || mkdir -p $@
 	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
 
 clean:
 	@echo clean ...
-	@rm -fr $(BUILD) $(TARGET).pfs0 $(TARGET).nso $(TARGET).nro $(TARGET).nacp $(TARGET).elf
+	@rm -fr $(BUILD) $(TARGET).pfs0 $(TARGET).nso $(TARGET).nro $(TARGET).nacp $(TARGET).elf $(SHADER_DIR)
 
 else
 .PHONY:	all
