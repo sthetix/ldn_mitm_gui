@@ -2,8 +2,10 @@ name: Auto update
 
 on:
   schedule:
-    - cron: "0 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
+  repository_dispatch:
+    types: [atmosphere-release]
 
 permissions:
   contents: write
