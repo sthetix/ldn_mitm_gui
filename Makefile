@@ -1,22 +1,29 @@
-SUBFOLDERS := overlay
+KIPS := ldn_mitm
+
+SUBFOLDERS := Atmosphere-libs/libstratosphere $(KIPS) overlay
+
+TOPTARGETS := all clean
 
 OUTDIR		:=	out
 SD_ROOT     :=  $(OUTDIR)/sd
+TITLE_DIR   :=  $(SD_ROOT)/atmosphere/contents/4200000000000010
 OVERLAY_DIR :=  $(SD_ROOT)/switch/.overlays
 
-all: PACK
+$(TOPTARGETS): PACK
 
 $(SUBFOLDERS):
 	$(MAKE) -C $@ $(MAKECMDGOALS)
 
+$(KIPS): Atmosphere-libs/libstratosphere
+
 #---------------------------------------------------------------------------------
 PACK: $(SUBFOLDERS)
+	@ mkdir -p $(TITLE_DIR)/flags
 	@ mkdir -p $(OVERLAY_DIR)
+	@ cp ldn_mitm/ldn_mitm.nsp $(TITLE_DIR)/exefs.nsp
 	@ cp overlay/overlay.ovl $(OVERLAY_DIR)/ldnmitm_config.ovl
+	@ cp ldn_mitm/res/toolbox.json $(TITLE_DIR)/toolbox.json
+	@ touch $(TITLE_DIR)/flags/boot2.flag
 #---------------------------------------------------------------------------------
 
-clean:
-	@$(MAKE) -C overlay clean
-	@rm -rf $(OUTDIR)
-
-.PHONY: all clean $(SUBFOLDERS)
+.PHONY: $(TOPTARGETS) $(SUBFOLDERS)

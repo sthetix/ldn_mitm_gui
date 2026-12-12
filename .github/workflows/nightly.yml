@@ -22,7 +22,14 @@ jobs:
 
       - name: Setup ccache
         uses: hendrikmuhs/ccache-action@v1.2
-
+      
+      - name: update Atmosphere-libs
+        run: |
+          pushd Atmosphere-libs
+          git fetch --all
+          git reset --hard origin/master
+          popd
+      
       - name: Build
         id: build
         run: make -j8 PREFIX="ccache aarch64-none-elf-"
@@ -49,5 +56,11 @@ jobs:
       - name: Upload elf file
         uses: actions/upload-artifact@v3
         with:
-          name: ldn_mitm_overlay.elf
+          name: ldn_mitm.elf
+          path: ldn_mitm/ldn_mitm.elf
+
+      - name: Upload elf file
+        uses: actions/upload-artifact@v3
+        with:
+          name: ldn_mitm.elf
           path: overlay/overlay.elf

@@ -1,9 +1,17 @@
 # ldn_mitm_overlay
 
-Tesla overlay for [ldn_mitm](https://github.com/DefenderOfHyrule/ldn_mitm), the
-local wireless LAN bridge for Atmosphère.
+ldn_mitm with a Tesla overlay for configuration. The sysmodule is the original
+work of [DefenderOfHyrule](https://github.com/DefenderOfHyrule/ldn_mitm).
 
-## Features
+Configuration is handled entirely by the Tesla overlay. No standalone
+configuration applet is shipped.
+
+## Contents
+
+- `ldn_mitm` symmodule 1.22.3 for Atmosphère 1.12.3 / firmware 23.6.0.
+- Tesla overlay for status, system information and log export.
+
+## Overlay features
 
 - Toggle ldn_mitm and logging.
 - Show the sysmodule version, Atmosphère, firmware and current IP.
@@ -12,13 +20,11 @@ local wireless LAN bridge for Atmosphère.
 ## Requirements
 
 - Atmosphère 1.12.3 / firmware 23.6.0.
-- ldn_mitm 1.22.3 sysmodule installed.
 - Tesla environment (nx-ovlloader with Tesla Menu or Ultrahand).
 
 ## Install
 
-Copy `switch/.overlays/ldnmitm_config.ovl` to the SD card and restart the
-console. Open the overlay from the Tesla menu.
+Copy `atmosphere` and `switch` to the SD card root, then restart the console.
 
 ## Build
 
