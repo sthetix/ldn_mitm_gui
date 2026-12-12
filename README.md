@@ -1,89 +1,42 @@
-# ldn_mitm_gui
+# ldn_mitm_overlay
 
-Standalone GUI edition of ldn_mitm. The sysmodule is the original work of
-[DefenderOfHyrule](https://github.com/DefenderOfHyrule/ldn_mitm); this repository
-adds a redesigned configuration applet and overlay.
+Tesla overlay for [ldn_mitm](https://github.com/DefenderOfHyrule/ldn_mitm), the
+local wireless LAN bridge for Atmosphère.
 
-The configuration applet now uses deko3d and NanoVG with touch support, system
-information, and a working log export. The Tesla overlay shows the same status
-and system details.
+## Features
 
-A mitm kip modified from fs_mitm.
+- Toggle ldn_mitm and logging.
+- Show the sysmodule version, Atmosphère, firmware and current IP.
+- Export `sdmc:/ldn_mitm.log` to `sdmc:/ldn_mitm_export.log`.
 
+## Requirements
 
-ldn_mitm implements LAN connectivity by replacing the system's ldn service.
+- Atmosphère 1.12.3 / firmware 23.6.0.
+- ldn_mitm 1.22.3 sysmodule installed.
+- Tesla environment (nx-ovlloader with Tesla Menu or Ultrahand).
 
-The original ldn service is only responsible for calling the WiFi service to scan and connect to nearby Switch. ldn_mitm uses the LAN UDP to emulate this scanning process. Therefore ldn_mitm is usually used with [`switch-lan-play`](https://github.com/spacemeowx2/switch-lan-play). A configuration tutorial can be found [here](http://www.lan-play.com/install).
+## Install
 
-## Version table
+Copy `switch/.overlays/ldnmitm_config.ovl` to the SD card and restart the
+console. Open the overlay from the Tesla menu.
 
-Please try the [GHA nightlies](https://github.com/sthetix/ldn_mitm_gui/actions) if you have updated beyond the supported AMS versions.
-| ldn_mitm version | Atmosphère version |
-| :--------------: | :----------------: |
-| [1.22.3](https://github.com/sthetix/ldn_mitm_gui/releases/tag/v1.22.3)   | [1.12.3](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.12.3)    |
-| [1.22.2](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.22.2)   | [1.12.2](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.12.2)    |
-| [1.22.0](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.22.0)   | [1.12.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.12.0)    |
-| [1.21.2](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.21.2)   | [1.11.2](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.11.2)    |
-| [1.21.1](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.21.1)   | [1.11.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.11.1)    |
-| [1.21.0](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.21.0)   | [1.11.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.11.0)    |
-| [1.20.2](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.20.2)   | [1.10.2](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.10.2)    |
-| [1.20.1](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.20.1)   | [1.10.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.10.1)    |
-| [1.20.0](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.20.0)   | [1.10.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.10.0-prerelease)    |
-| [1.19.5](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.19.5)   | [1.9.5](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.9.5)    |
-| [1.19.4](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.19.4)   | [1.9.4](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.9.4)    |
-| [1.19.3](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.19.3)   | [1.9.3](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.9.3)    |
-| [1.19.2](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.19.2)   | [1.9.2](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.9.2)    |
-| [1.19.1](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.19.1)   | [1.9.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.9.1)    |
-| [1.19.0](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.19.0)   | [1.9.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.9.0-prerelease)    |
-| [1.18.0](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.18.0)   | [1.8.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.8.0-prerelease)    |
-| [1.17.0](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.17.0)   | [1.7.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.7.1)    |
-| [1.16.0-1](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.16.0-1)   | [1.7.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.7.0-prerelease)    |
-| [1.16.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.16.0)            | [1.5.5](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.5.5)               |
-| [1.15.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.15.0)            | [1.5.2](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.5.2)               |
-| [1.14.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.14.0)            | [1.4.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.4.0)               |
-| [1.13.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.13.0)            | [1.3.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.3.1)               |
-| [1.12.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.12.0)            | [1.2.5](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.2.5)               |
-| [1.11.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.11.0)            | [1.2.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.2.1)/[1.2.2](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.2.2)               |
-| [1.10.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.10.0)            | [1.1.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.1.1)               |
-| [1.9.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.9.0)            | [1.0.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.0.0)               |
-| [1.8.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.8.0)            | [0.19](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.19.0)/[0.19.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.19.1)               |
-| [1.7.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.7.0)            | [0.16.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.16.1)/[0.16.2](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.16.2)/[0.17.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.17.0)/[0.18.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.18.0)/[0.18.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.18.1) |
-| [1.6.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.6.0)            | [0.15.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.15.0)/[0.14.4](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.14.4)   |
-| [1.5.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.5.0)            | [0.14.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.14.0)/[0.14.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.14.1)        |
-| [1.4.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.4.0)            | [0.13](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.13.0)               |
-| [1.3.4](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.3.4)            | [0.11](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.11.0)/[0.12](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.12.0)          |
-| [1.3.3](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.3.3)            | [0.10](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.10.0)               |
+## Build
 
-## Development
-
-Make sure that the submodule is initialized.
+Initialize the libtesla submodule, then run `make`:
 
 ```bash
 git submodule update --init --recursive
+make
 ```
 
+The build requires devkitPro with `switch-dev` and `libnx`.
 
-### Using Docker
+## Credits
 
-1. Install `Docker` and `docker-compose`.
+The ldn_mitm sysmodule is the work of
+[DefenderOfHyrule](https://github.com/DefenderOfHyrule/ldn_mitm).
+Tesla is by WerWolv and contributors.
 
-2. Run `docker-compose up --build`. It runs `make -j8` in the container.
+## License
 
-
-### Using devkitPro
-
-1. Install [`devkitPro`](https://devkitpro.org/wiki/Getting_Started) and install `switch-dev`, `libnx` using `dkp-pacman`.
-
-2. Run `make` command.
-
-Licensing
-=====
-
-This software is licensed under the terms of the GPLv2, with exemptions for specific projects noted below.
-
-You can find a copy of the license in the [LICENSE file](LICENSE).
-
-Exemptions:
-* The [yuzu Nintendo Switch emulator](https://github.com/yuzu-emu/yuzu) and the [Ryujinx Team and Contributors](https://github.com/orgs/Ryujinx) are exempt from GPLv2 licensing. They are permitted, each at their individual discretion, to instead license any source code authored for the ldn_mitm project as either GPLv2 or later or the [MIT license](https://github.com/Atmosphere-NX/Atmosphere/blob/master/docs/licensing_exemptions/MIT_LICENSE). In doing so, they may alter, supplement, or entirely remove the copyright notice for each file they choose to relicense. Neither the ldn_mitm project nor its individual contributors shall assert their moral rights against any of the aforementioned projects.
-* [Nintendo](https://github.com/Nintendo) is exempt from GPLv2 licensing and may (at its option) instead license any source code authored for the ldn_mitm project under the Zero-Clause BSD license.
-
+GPLv2. See `LICENSE`.

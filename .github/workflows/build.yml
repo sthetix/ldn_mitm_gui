@@ -47,11 +47,5 @@ jobs:
       - name: Upload elf file
         uses: actions/upload-artifact@v3
         with:
-          name: ldn_mitm.elf
-          path: ldn_mitm/ldn_mitm.elf
-
-      - name: Upload elf file
-        uses: actions/upload-artifact@v3
-        with:
-          name: ldn_mitm.elf
+          name: ldn_mitm_overlay.elf
           path: overlay/overlay.elf
