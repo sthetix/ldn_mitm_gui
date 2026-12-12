@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "0 0 * * *"
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,20 +19,13 @@ jobs:
         shell: bash
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true
 
       - name: Setup ccache
         uses: hendrikmuhs/ccache-action@v1.2
-      
-      - name: update Atmosphere-libs
-        run: |
-          pushd Atmosphere-libs
-          git fetch --all
-          git reset --hard origin/master
-          popd
-      
+
       - name: Build
         id: build
         run: make -j8 PREFIX="ccache aarch64-none-elf-"
@@ -48,19 +44,19 @@ jobs:
           make -j8 PREFIX="ccache aarch64-none-elf-"
 
       - name: Upload built files
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v7
         with:
           name: sdcard
           path: out/sd
 
-      - name: Upload elf file
-        uses: actions/upload-artifact@v3
+      - name: Upload sysmodule elf
+        uses: actions/upload-artifact@v7
         with:
           name: ldn_mitm.elf
           path: ldn_mitm/ldn_mitm.elf
 
-      - name: Upload elf file
-        uses: actions/upload-artifact@v3
+      - name: Upload overlay elf
+        uses: actions/upload-artifact@v7
         with:
-          name: ldn_mitm.elf
+          name: ldn_mitm_overlay.elf
           path: overlay/overlay.elf
