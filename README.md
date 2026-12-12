@@ -8,7 +8,7 @@ configuration applet is shipped.
 
 ## Contents
 
-- `ldn_mitm` symmodule 1.22.3 for Atmosphère 1.12.3 / firmware 23.6.0.
+- `ldn_mitm` sysmodule 1.22.3 for Atmosphère 1.12.3 / firmware 23.6.0.
 - Tesla overlay for status, system information and log export.
 
 ## Overlay features
