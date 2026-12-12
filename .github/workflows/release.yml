@@ -53,7 +53,7 @@ jobs:
         zip -r ./ldn_mitm_overlay_${RELEASE_VERSION}.zip atmosphere switch
 
     - name: Create release
-      uses: softprops/action-gh-release@v2
+      uses: softprops/action-gh-release@v3
       with:
         name: ${{ env.RELEASE_VERSION }}
         files: ./out/sd/ldn_mitm_overlay_${{ env.RELEASE_VERSION }}.zip
